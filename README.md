@@ -1,39 +1,59 @@
-# Phoenix Slides
+# FotoViewer
 
-Official web site: <https://blyt.net/phxslides/>
+**FotoViewer** is a fast, modern macOS image browser and slideshow viewer—a modernized fork of [Phoenix Slides](https://blyt.net/phxslides/) by Dominic Yu.
 
-Phoenix Slides aims to be the fastest way to browse and view the image files
-on your disk. Features include the following:
+## Features
 
-- Fast thumbnailing. Uses embedded EXIF (for jpeg and heic) or JPEG (for raw) previews when appropriate. Otherwise uses macOS's Image I/O framework to scale down images quickly.
-- Slideshows (full screen or in a window) with random, loop, and/or auto-advance options
-- Special support for sorting files by EXIF (creation) date
-- Support for animated GIF and WebP files
-- Support for viewing EXIF metadata
+- **Finder-Style Workspace**: Translucent left sidebar with **Favorites** (*Pictures*, *Desktop*, *Downloads*, *Home*) and **Locations** (internal and external/removable drives), clickable breadcrumb path bar, and a collapsible right-side **EXIF Inspector**.
+- **Grid & List Views**:
+  - **Grid View**: Rounded Finder-style selection cards, format badges (`RAW`, `GIF`, `WEBP`, `HEIC`, `PDF`, `SVG`), group tag badges (`G2`–`G12`), and trackpad pinch-to-zoom thumbnail resizing.
+  - **List View**: Alternating-row table with thumbnail icons, dimensions, file sizes, kinds, and drag-and-drop to Finder.
+- **Fast Multi-Threaded Thumbnailing**: Uses streamed Image I/O (`CGImageSourceCreateWithURL`) and embedded EXIF/JPEG previews across concurrent worker threads, with `O(visible)` grid rendering.
+- **Quick Look & Live Search**: Press `Space` for macOS Quick Look on selected images, and `⌥⌘F` to filter the current folder live by filename or extension.
+- **Slideshows**: Fullscreen or windowed slideshows with an auto-hiding floating HUD control bar, frosted info/EXIF/cheat-sheet overlays, random/loop/auto-advance modes, and lossless JPEG rotation (`⌘S`).
+- **EXIF & Lossless JPEG Tools**: Pre-cached `O(N)` EXIF/Creation Date sorting, docked & floating EXIF inspectors, and lossless `jpegtran` transformations.
+- **Format Support**: JPEG, HEIC, PNG, RAW, animated GIF, WebP, PDF, and SVG.
 
-And of course, it is open source! After a major code overhaul the source should be
-fairly readable now. It's not Swift (this app was started in 2005 when macOS was
-called OS X 10.3 and the system frameworks still had very basic bugs in them),
-but it's modern!
+## Installation
 
-Enjoy!
+1. Download **`FotoViewer-1.6.2.dmg`** from the [Releases](https://github.com/arun-prabhakar/fotoviewer/releases/latest) page.
+2. Open the `.dmg` and drag **FotoViewer.app** into **Applications**.
+3. *(Optional)* To set **FotoViewer** as your default image viewer in Finder: right-click any image → **Get Info (`⌘I`)** → **Open with:** → **FotoViewer** → **Change All…**.
 
-## Localization
+## Keyboard Shortcuts
 
-If anyone wants to help translate to any currently supported or new languages,
-let me know. Lately I've been just plugging new strings into google translate
-and massaging those results. (I don't actually speak Italian!)
+| Action | Shortcut |
+| --- | --- |
+| Quick Look | `Space` |
+| Start Slideshow | `Return` |
+| Focus Search Filter | `⌥⌘F` |
+| Toggle Subfolders | `⌘F` |
+| Toggle Inspector / Info | `⌘I` |
+| Sort by Name / Modified / EXIF Date | `⌃⌘1` / `⌃⌘2` / `⌃⌘3` |
+| Filter by Group 2–12 (or All) | `F2`–`F12` (`F1`) |
+| Tag Selected to Group 2–12 (or Clear) | `⌘F2`–`⌘F12` (`⌘F1`) |
 
-## Compiling
+## Building from Source
 
-The master branch will generally require the latest version of Xcode.
+Requires **macOS 12.0+** and **Xcode**.
 
-Commit 7d0cc7e should compile for 10.6+. https://github.com/gobbledegook/creevey/releases/tag/v1.3.1i
+```sh
+git clone https://github.com/arun-prabhakar/fotoviewer.git
+cd fotoviewer
+xcodebuild -project creevey.xcodeproj -scheme "Phoenix Slides" -configuration Release CODE_SIGN_IDENTITY="-" DEVELOPMENT_TEAM="" build
+```
 
-Branch xcode326 will compile a universal binary with PPC support but requires Xcode 3.2.6. https://github.com/gobbledegook/creevey/tree/xcode326
+To build a `.dmg` installer from `/Applications/FotoViewer.app`:
 
-## Etymology
+```sh
+mkdir -p dist /tmp/fv_dmg_stage
+cp -R /Applications/FotoViewer.app /tmp/fv_dmg_stage/FotoViewer.app
+ln -s /Applications /tmp/fv_dmg_stage/Applications
+hdiutil create -volname "FotoViewer" -srcfolder /tmp/fv_dmg_stage -ov -format UDZO dist/FotoViewer-1.6.2.dmg
+rm -rf /tmp/fv_dmg_stage
+```
 
-`creevey` was the code name for Phoenix Slides when I first started developing it
-and code names were cool.
-Colin Creevey is the kid in Harry Potter who keeps taking pictures.
+## Credits & License
+
+- **FotoViewer** is a fork of **Phoenix Slides** (<https://blyt.net/phxslides/>), originally created by Dominic Yu.
+- See [Credits.html](Credits.html) for full acknowledgments, Independent JPEG Group, and `exiftags` notices.
