@@ -107,11 +107,9 @@
 	// Actually hook up our toolbar and the tabs:
 	[self mapTabsToToolbar];
 	
-	// remove the toolbar button! -DY 2006.08.06
-	[tabView.window setShowsToolbarButton:NO];
+	tabView.window.toolbarStyle = NSWindowToolbarStylePreference;
 	// and make sure it's tabless -DY
 	tabView.tabViewType = NSNoTabsBezelBorder;
-	//[tabView setDrawsBackground:NO];
 	// and resize
 	[self doResize];
 }
@@ -158,7 +156,7 @@
 	NSTabViewItem *currPage = tabView.selectedTabViewItem;
 	if( currPage == nil )
 		currPage = [tabView tabViewItemAtIndex:0];
-	tabView.window.title = [baseWindowName stringByAppendingString:currPage.label];
+	tabView.window.title = currPage.label;
 	
 	toolbar.selectedItemIdentifier = currPage.identifier;
 }
@@ -195,9 +193,14 @@
 		toolbarItem.paletteLabel = itemLabel;
 		toolbarItem.tag = [tabView indexOfTabViewItemWithIdentifier:itemIdent];
 		
-		// Set up a reasonable tooltip, and image   Note, these aren't localized, but you will likely want to localize many of the item's properties 
+		// Set up a reasonable tooltip, and modern SF Symbol image
 		toolbarItem.toolTip = itemLabel;
-		toolbarItem.image = [NSImage imageNamed:itemIdent];
+		NSString *symbolName = nil;
+		if ([itemIdent isEqualToString:@"general"]) symbolName = @"gearshape";
+		else if ([itemIdent isEqualToString:@"slideshow"]) symbolName = @"play.rectangle.on.rectangle";
+		else if ([itemIdent isEqualToString:@"multipledocs"]) symbolName = @"doc.on.doc";
+		NSImage *symbolImg = symbolName ? [NSImage imageWithSystemSymbolName:symbolName accessibilityDescription:itemLabel] : nil;
+		toolbarItem.image = symbolImg ?: [NSImage imageNamed:itemIdent];
 		
 		// Tell the item what message to send when it is clicked 
 		toolbarItem.target = self;
@@ -236,7 +239,7 @@
 -(IBAction)	changePanes:(id)sender
 {
 	[tabView selectTabViewItemAtIndex:[sender tag]];
-	tabView.window.title = [baseWindowName stringByAppendingString:[sender label]];
+	tabView.window.title = [sender label];
 	
 	NSString *key = [NSString stringWithFormat:@"%@.prefspanel.recenttab", autosaveName];
 	[NSUserDefaults.standardUserDefaults setInteger:[sender tag] forKey:key];

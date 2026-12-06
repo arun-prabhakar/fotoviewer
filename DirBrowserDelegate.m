@@ -155,11 +155,13 @@ static NSString *FirstPathComponent(NSString *s) {
 
 // use to convert result from path or pathToColumn
 -(NSString*)browserpath_to_unresolvedsyspath:(NSString *)s {
+	if (s.length == 0) return @"";
 	if (_volumePaths.count == 0)
 		[self loadVolumes]; // init volume info
 	NSString *bName = FirstPathComponent(s);
 	NSString *path = _volumePaths[bName] ?: [_Volumes stringByAppendingPathComponent:bName];
-	NSString *remainder = [s substringFromIndex:1 + bName.length];
+	NSUInteger prefixLen = 1 + bName.length;
+	NSString *remainder = s.length > prefixLen ? [s substringFromIndex:prefixLen] : @"";
 	if ([path isEqualToString:@"/"]) {
 		if (remainder.length == 0) return @"/";
 		return remainder;

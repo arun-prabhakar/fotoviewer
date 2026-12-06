@@ -11,6 +11,8 @@
 			<string>NSFilenamesPboardType</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.folder</string>
@@ -21,6 +23,8 @@
 			<string>JPEG image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.jpeg</string>
@@ -31,6 +35,8 @@
 			<string>image</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.image</string>
@@ -41,20 +47,24 @@
 			<string>PDF file</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.adobe.pdf</string>
 			</array>
 		</dict>
 	</array>
+	<key>CFBundleDisplayName</key>
+	<string>FotoViewer</string>
 	<key>CFBundleExecutable</key>
-	<string>Phoenix Slides</string>
+	<string>FotoViewer</string>
 	<key>CFBundleGetInfoString</key>
-	<string>Phoenix Slides 1.6.2, Copyright 2005-2026 Dominic Yu, Gold Mountain Software</string>
+	<string>FotoViewer 1.6.2 (fork of Phoenix Slides)</string>
 	<key>CFBundleHelpBookFolder</key>
 	<string>Phoenix Slides Help</string>
 	<key>CFBundleHelpBookName</key>
-	<string>Phoenix Slides Help</string>
+	<string>FotoViewer Help</string>
 	<key>CFBundleIconFile</key>
 	<string>phxslides.icns</string>
 	<key>CFBundleIdentifier</key>
@@ -62,7 +72,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Phoenix Slides</string>
+	<string>FotoViewer</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -73,19 +83,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSExceptionDomains</key>
-		<dict>
-			<key>blyt.net</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-		</dict>
-	</dict>
 	<key>NSHumanReadableCopyright</key>
-	<string>©2005-2026 Dominic Yu, Gold Mountain Software.</string>
+	<string>© 2026 FotoViewer (fork of Phoenix Slides; original © 2005-2026 Dominic Yu).</string>
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>

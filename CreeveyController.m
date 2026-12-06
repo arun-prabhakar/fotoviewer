@@ -17,6 +17,7 @@
 #import "DYJpegtranPanel.h"
 #import "DYVersChecker.h"
 #import "DYExiftags.h"
+#import "UKPrefsPanel.h"
 
 // The thumbs cache should always store images using the resolved filename as the key.
 // This prevents duplication somewhat, but it means when you look things up
@@ -70,7 +71,7 @@ NSMutableAttributedString* Fileinfo2EXIFString(NSString *origPath, DYImageCache 
 		styl.tabStops = @[TAB(NSRightTabStopType,x-5), TAB(NSLeftTabStopType,x)];
 		styl.defaultTabInterval = 5;
 		atts = @{
-			NSFontAttributeName: [NSFont userFontOfSize:12],
+			NSFontAttributeName: [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular],
 			NSParagraphStyleAttributeName: styl,
 		};
 	}
@@ -164,12 +165,12 @@ NSMutableAttributedString* Fileinfo2EXIFString(NSString *origPath, DYImageCache 
 		@"autoRotateByOrientationTag": @YES,
 		@"openFilesDoSlideshow": @YES,
 		@"openFilesIgnoreAutoadvance": @NO,
-		@"openFilesOpensBrowserWindowIfNone": @YES,
+		@"openFilesOpensBrowserWindowIfNone": @NO,
 		@"startupSlideshowFromFolder":@NO,
 		@"startupSlideshowSubfolders":@NO,
 		@"startupSlideshowSuppressNewWindows":@NO,
 		@"slideshowDefaultMode":@0,
-		@"MainWindowSplitViewTopHeight":@151.0f,
+		@"MainWindowSplitViewSidebarWidth":@240.0f,
 	}];
 
 	[NSValueTransformer setValueTransformer:[[TimeIntervalPlusWeekToStringTransformer alloc] init]
@@ -222,6 +223,20 @@ NSMutableAttributedString* Fileinfo2EXIFString(NSString *origPath, DYImageCache 
 
 - (void)applicationWillFinishLaunching:(NSNotification *)notification {
 	[(NSPanel *)exifTextView.window setBecomesKeyOnlyIfNeeded:YES];
+	exifTextView.textContainerInset = NSMakeSize(8, 8);
+	exifTextView.drawsBackground = NO;
+	exifTextView.enclosingScrollView.drawsBackground = NO;
+	exifTextView.enclosingScrollView.borderType = NSNoBorder;
+	[self applyMenuSFSymbols];
+	NSPopUpButton *exifEditBtn = [exifTextView.window.contentView viewWithTag:6];
+	if ([exifEditBtn isKindOfClass:[NSPopUpButton class]]) {
+		NSImage *pencilImg = [NSImage imageWithSystemSymbolName:@"pencil" accessibilityDescription:@"Edit EXIF Thumbnail"];
+		if (pencilImg) {
+			NSMenuItem *firstItem = [exifEditBtn itemAtIndex:0];
+			firstItem.image = pencilImg;
+			firstItem.title = @"";
+		}
+	}
 	//[[exifTextView window] setHidesOnDeactivate:NO];
 	// this causes problems b/c the window can be foregrounded without the app
 	// coming to the front (oops)
@@ -816,15 +831,15 @@ static void ShowDirectoryContentsIfPossible(NSURL *u) {
 
 	// between version 1.5.3 and 1.5.8, new users would get the splitview collapsed by default,
 	// which was unintentional and made certain features undiscoverable
-	if (0.0 == [u floatForKey:@"MainWindowSplitViewTopHeight"] && ![u integerForKey:@"zSplitViewZeroHeightFixed"]) {
+	if (0.0 == [u floatForKey:@"MainWindowSplitViewSidebarWidth"] && ![u integerForKey:@"zSplitViewZeroHeightFixed"]) {
 		if (creeveyWindows.count) {
 			// as a hint to the user, set the frontmost window's splitview position to something non-zero
 			NSSplitView *splitView = ((NSWindowController *)creeveyWindows.lastObject).window.contentView.subviews[0];
 			dispatch_async(dispatch_get_main_queue(), ^{
-				[splitView setPosition:151.0 ofDividerAtIndex:0];
+				[splitView setPosition:240.0 ofDividerAtIndex:0];
 			});
 		} else {
-			[u setFloat:151.0 forKey:@"MainWindowSplitViewTopHeight"];
+			[u setFloat:240.0 forKey:@"MainWindowSplitViewSidebarWidth"];
 		}
 		// only ever do this once
 		[u setInteger:1 forKey:@"zSplitViewZeroHeightFixed"];
@@ -869,10 +884,12 @@ static void ShowDirectoryContentsIfPossible(NSURL *u) {
 
 - (void)openFilesCoalesced {
 	BOOL doSlideshow = [NSUserDefaults.standardUserDefaults boolForKey:@"openFilesDoSlideshow"];
-	if (creeveyWindows.count)
-		[frontWindow openFiles:_coalescedFilesToOpen withSlideshow:doSlideshow];
-	else
+	if (creeveyWindows.count) {
+		CreeveyMainWindowController *targetWin = frontWindow ?: creeveyWindows.lastObject;
+		[targetWin openFiles:_coalescedFilesToOpen withSlideshow:doSlideshow];
+	} else {
 		[self slideshowFromDraggedPaths:[_coalescedFilesToOpen copy]];
+	}
 	[_coalescedFilesToOpen removeAllObjects];
 }
 
@@ -885,8 +902,8 @@ static void ShowDirectoryContentsIfPossible(NSURL *u) {
 	if (!_appDidFinishLaunching)
 		_filesWereOpenedAtLaunch = YES;
 	[_coalescedFilesToOpen addObjectsFromArray:files];
-	[NSObject cancelPreviousPerformRequestsWithTarget:self];
-	[self performSelector:@selector(openFilesCoalesced) withObject:nil afterDelay:0.5];
+	[NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(openFilesCoalesced) object:nil];
+	[self performSelector:@selector(openFilesCoalesced) withObject:nil afterDelay:0.05];
 }
 
 - (BOOL)application:(NSApplication *)sender
@@ -899,6 +916,18 @@ static void ShowDirectoryContentsIfPossible(NSURL *u) {
 		  openFiles:(NSArray *)files {
 	[self openFiles:files];
 	[sender replyToOpenOrPrint:NSApplicationDelegateReplySuccess];
+}
+
+- (void)application:(NSApplication *)application openURLs:(NSArray<NSURL *> *)urls {
+	NSMutableArray<NSString *> *paths = [NSMutableArray arrayWithCapacity:urls.count];
+	for (NSURL *u in urls) {
+		if (u.isFileURL && u.path.length) {
+			[paths addObject:u.path];
+		}
+	}
+	if (paths.count) {
+		[self openFiles:paths];
+	}
 }
 
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)theApplication hasVisibleWindows:(BOOL)flag {
@@ -1109,7 +1138,27 @@ enum {
 }
 
 - (IBAction)openAboutPanel:(id)sender {
-	[NSApp orderFrontStandardAboutPanelWithOptions:@{@"ApplicationIcon": [NSImage imageNamed:@"logo"]}];
+	NSDictionary *info = NSBundle.mainBundle.infoDictionary;
+	NSString *shortVer = info[@"CFBundleShortVersionString"] ?: @"1.6.2";
+	NSString *buildVer = info[@"CFBundleVersion"] ?: @"";
+	NSString *verStr = buildVer.length ? [NSString stringWithFormat:@"%@ (%@)", shortVer, buildVer] : shortVer;
+	NSMutableDictionary *opts = [@{
+		NSAboutPanelOptionApplicationName: @"FotoViewer",
+		NSAboutPanelOptionApplicationVersion: verStr,
+		NSAboutPanelOptionVersion: @"",
+		NSAboutPanelOptionApplicationIcon: NSApp.applicationIconImage ?: [NSImage imageNamed:@"logo"],
+	} mutableCopy];
+	NSURL *creditsURL = [NSBundle.mainBundle URLForResource:@"Credits" withExtension:@"html"];
+	if (creditsURL) {
+		NSAttributedString *credits = [[NSAttributedString alloc] initWithURL:creditsURL
+																	  options:@{NSDocumentTypeDocumentAttribute: NSHTMLTextDocumentType}
+														   documentAttributes:nil
+																		error:nil];
+		if (credits) {
+			opts[NSAboutPanelOptionCredits] = credits;
+		}
+	}
+	[NSApp orderFrontStandardAboutPanelWithOptions:opts];
 }
 
 // avoid warning "PerformSelector may cause a leak because its selector is unknown"
@@ -1169,6 +1218,37 @@ static void SendAction(NSMenuItem *sender) {
 
 - (void)updateSlideshowFitToImage {
 	slidesWindow.fitWindowToImage = [NSUserDefaults.standardUserDefaults boolForKey:@"slideshowWindowFitToImage"];
+}
+
+- (void)applyMenuSFSymbols {
+	NSDictionary<NSNumber *, NSString *> *tagSymbols = @{
+		@(NEW_TAB): @"plus.square.on.square",
+		@(GET_INFO): @"info.circle",
+		@(SET_DESKTOP): @"photo.on.rectangle",
+		@(REVEAL_IN_FINDER): @"folder",
+		@(MOVE_TO): @"folder.badge.plus",
+		@(MOVE_TO_TRASH): @"trash",
+		@(SHOW_FILE_NAMES): @"text.below.photo",
+		@(AUTO_ROTATE): @"rotate.right",
+		@(BEGIN_SLIDESHOW): @"play.fill",
+		@(BEGIN_SLIDESHOW_ALTERNATE): @"play.rectangle",
+		@(LOOP): @"repeat",
+		@(RANDOM_MODE): @"shuffle",
+	};
+	for (NSMenuItem *topItem in NSApp.mainMenu.itemArray) {
+		for (NSMenuItem *item in topItem.submenu.itemArray) {
+			NSString *symbolName = tagSymbols[@(item.tag)];
+			if (symbolName) {
+				item.image = [NSImage imageWithSystemSymbolName:symbolName accessibilityDescription:nil];
+			} else if (item.action == @selector(newWindow:)) {
+				item.image = [NSImage imageWithSystemSymbolName:@"macwindow.badge.plus" accessibilityDescription:nil];
+			} else if (item.action == @selector(orderFrontPrefsPanel:)) {
+				item.image = [NSImage imageWithSystemSymbolName:@"gearshape" accessibilityDescription:nil];
+			} else if (item.action == @selector(endSlideshow:)) {
+				item.image = [NSImage imageWithSystemSymbolName:@"stop.fill" accessibilityDescription:nil];
+			}
+		}
+	}
 }
 
 - (void)updateAppearance {
@@ -1311,6 +1391,7 @@ static void SendAction(NSMenuItem *sender) {
 	}
 	CreeveyMainWindowController *wc = [[CreeveyMainWindowController alloc] initWithWindowNibName:@"CreeveyWindow"];
 	[creeveyWindows addObject:wc];
+	frontWindow = wc;
 	[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(windowClosed:) name:NSWindowWillCloseNotification object:wc.window];
 	[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(windowChanged:) name:NSWindowDidBecomeMainNotification object:wc.window];
 	if (asTab)

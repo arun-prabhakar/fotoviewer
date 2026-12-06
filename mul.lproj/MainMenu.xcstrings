@@ -170,127 +170,127 @@
       }
     },
     "56.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Phœnix Slides\"; ObjectID = \"56\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"FotoViewer\"; ObjectID = \"56\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         }
       }
     },
     "57.title" : {
-      "comment" : "Class = \"NSMenu\"; title = \"Phœnix Slides\"; ObjectID = \"57\";",
+      "comment" : "Class = \"NSMenu\"; title = \"FotoViewer\"; ObjectID = \"57\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phœnix Slides"
+            "value" : "FotoViewer"
           }
         }
       }
     },
     "58.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"About Phoenix Slides\"; ObjectID = \"58\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"About FotoViewer\"; ObjectID = \"58\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über Phoenix Slides"
+            "value" : "Über FotoViewer"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "About Phoenix Slides"
+            "value" : "About FotoViewer"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca de Phoenix Slides"
+            "value" : "Acerca de FotoViewer"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de Phoenix Slides"
+            "value" : "À propos de FotoViewer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informazioni su Phoenix Slides"
+            "value" : "Informazioni su FotoViewer"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於 Phoenix Slides"
+            "value" : "關於 FotoViewer"
           }
         }
       }
@@ -548,43 +548,43 @@
       }
     },
     "111.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Phoenix Slides Help\"; ObjectID = \"111\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"FotoViewer Help\"; ObjectID = \"111\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phoenix Slides Hilfe"
+            "value" : "FotoViewer Hilfe"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Phoenix Slides Help"
+            "value" : "FotoViewer Help"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayuda de Phoenix Slides"
+            "value" : "Ayuda de FotoViewer"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aide de Phoenix Slides…"
+            "value" : "Aide de FotoViewer…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aiuto di Phoenix Slides"
+            "value" : "Aiuto di FotoViewer"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phoenix Slides 輔助說明"
+            "value" : "FotoViewer 輔助說明"
           }
         }
       }
@@ -716,85 +716,85 @@
       }
     },
     "134.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Hide Phoenix Slides\"; ObjectID = \"134\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"Hide FotoViewer\"; ObjectID = \"134\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phoenix Slides ausblenden"
+            "value" : "FotoViewer ausblenden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Hide Phoenix Slides"
+            "value" : "Hide FotoViewer"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocultar Phoenix Slides"
+            "value" : "Ocultar FotoViewer"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masquer Phoenix Slides"
+            "value" : "Masquer FotoViewer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nascondi Phoenix Slides"
+            "value" : "Nascondi FotoViewer"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隱藏 Phoenix Slides"
+            "value" : "隱藏 FotoViewer"
           }
         }
       }
     },
     "136.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Quit Phoenix Slides\"; ObjectID = \"136\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"Quit FotoViewer\"; ObjectID = \"136\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phoenix Slides beenden"
+            "value" : "FotoViewer beenden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Quit Phoenix Slides"
+            "value" : "Quit FotoViewer"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salir de Phoenix Slides"
+            "value" : "Salir de FotoViewer"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitter Phoenix Slides"
+            "value" : "Quitter FotoViewer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi Phoenix Slides"
+            "value" : "Chiudi FotoViewer"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "結束 Phoenix Slides"
+            "value" : "結束 FotoViewer"
           }
         }
       }

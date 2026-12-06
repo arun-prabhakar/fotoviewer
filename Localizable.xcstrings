@@ -668,36 +668,36 @@
         }
       }
     },
-    "A new version of Phoenix Slides is available." : {
+    "A new version of FotoViewer is available." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine neuere Version von Phoenix Slides ist verfügbar."
+            "value" : "Eine neuere Version von FotoViewer ist verfügbar."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Está disponible una nueva versión de Phoenix Slides."
+            "value" : "Está disponible una nueva versión de FotoViewer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une nouvelle version de Phoenix Slides est disponible."
+            "value" : "Une nouvelle version de FotoViewer est disponible."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una nuova versione di Phoenix Slides è disponibile."
+            "value" : "Una nuova versione di FotoViewer è disponibile."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有新版本的Phoenix Slides。"
+            "value" : "有新版本的FotoViewer。"
           }
         }
       }
@@ -2526,36 +2526,36 @@
         }
       }
     },
-    "Welcome to Phoenix Slides!" : {
+    "Welcome to FotoViewer!" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Willkommen bei Phoenix Slides!"
+            "value" : "Willkommen bei FotoViewer!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Bienvenido a Phoenix Slides!"
+            "value" : "¡Bienvenido a FotoViewer!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bienvenue sur Phoenix Slides!"
+            "value" : "Bienvenue sur FotoViewer!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benvenuti a Phoenix Slides!"
+            "value" : "Benvenuti a FotoViewer!"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歡迎使用 Phoenix Slides"
+            "value" : "歡迎使用 FotoViewer"
           }
         }
       }
@@ -2594,36 +2594,36 @@
         }
       }
     },
-    "You have the latest version of Phoenix Slides." : {
+    "You have the latest version of FotoViewer." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Software von Phoenix Slides ist auf dem neuesten Stand."
+            "value" : "Ihre Software von FotoViewer ist auf dem neuesten Stand."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usted tiene la última versión de Phoenix Slides."
+            "value" : "Usted tiene la última versión de FotoViewer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez la dernière version de Phoenix Slides."
+            "value" : "Vous avez la dernière version de FotoViewer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai l'ultima versione di Phoenix Slides."
+            "value" : "Hai l'ultima versione di FotoViewer."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你正在使用最新版本的Phoenix Slides。"
+            "value" : "你正在使用最新版本的FotoViewer。"
           }
         }
       }

@@ -15,10 +15,10 @@
         <customObject id="-3" userLabel="Application" customClass="NSObject"/>
         <menu title="MainMenu" systemMenu="main" id="29" userLabel="MainMenu">
             <items>
-                <menuItem title="Phœnix Slides" id="56">
-                    <menu key="submenu" title="Phœnix Slides" systemMenu="apple" id="57">
+                <menuItem title="FotoViewer" id="56">
+                    <menu key="submenu" title="FotoViewer" systemMenu="apple" id="57">
                         <items>
-                            <menuItem title="About Phoenix Slides" id="58">
+                            <menuItem title="About FotoViewer" id="58">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="openAboutPanel:" target="207" id="416"/>
@@ -41,7 +41,7 @@
                             <menuItem isSeparatorItem="YES" id="144">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Hide Phoenix Slides" keyEquivalent="h" id="134">
+                            <menuItem title="Hide FotoViewer" keyEquivalent="h" id="134">
                                 <connections>
                                     <action selector="hide:" target="-2" id="152"/>
                                 </connections>
@@ -60,7 +60,7 @@
                             <menuItem isSeparatorItem="YES" id="149">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Quit Phoenix Slides" keyEquivalent="q" id="136">
+                            <menuItem title="Quit FotoViewer" keyEquivalent="q" id="136">
                                 <connections>
                                     <action selector="terminate:" target="-2" id="139"/>
                                 </connections>
@@ -445,7 +445,7 @@ Gw
                 <menuItem title="Help" id="103">
                     <menu key="submenu" title="Help" id="106">
                         <items>
-                            <menuItem title="Phoenix Slides Help" keyEquivalent="?" id="111">
+                            <menuItem title="FotoViewer Help" keyEquivalent="?" id="111">
                                 <connections>
                                     <action selector="showHelp:" target="-1" id="122"/>
                                 </connections>

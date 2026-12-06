@@ -21,6 +21,44 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 	return e.phase != NSEventPhaseNone || e.momentumPhase != NSEventPhaseNone;
 }
 
+@interface DYHUDLabelCell : NSTextFieldCell
+@end
+@implementation DYHUDLabelCell
+- (NSRect)drawingRectForBounds:(NSRect)rect {
+	return [super drawingRectForBounds:NSInsetRect(rect, 9, 4)];
+}
+@end
+
+@interface DYHUDLabel : NSTextField
+@end
+@implementation DYHUDLabel
++ (Class)cellClass { return [DYHUDLabelCell class]; }
+- (instancetype)initWithFrame:(NSRect)frameRect {
+	if (self = [super initWithFrame:frameRect]) {
+		self.drawsBackground = NO;
+		self.bezeled = NO;
+		self.editable = NO;
+		self.selectable = NO;
+		self.textColor = NSColor.whiteColor;
+		self.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightMedium];
+		self.wantsLayer = YES;
+		self.layer.cornerRadius = 8.0;
+		self.layer.masksToBounds = YES;
+		self.layer.backgroundColor = [NSColor colorWithWhite:0.08 alpha:0.72].CGColor;
+		self.layer.borderWidth = 0.5;
+		self.layer.borderColor = [NSColor colorWithWhite:1.0 alpha:0.18].CGColor;
+	}
+	return self;
+}
+- (void)sizeToFit {
+	[super sizeToFit];
+	NSRect f = self.frame;
+	f.size.width += 18.0;
+	f.size.height += 8.0;
+	self.frame = f;
+}
+@end
+
 @interface DYSlideshowContentView : NSView
 @property (nonatomic) CGFloat notchHeight;
 @property (nonatomic, readonly) NSRect imageRect;
@@ -84,6 +122,8 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 	
 	NSTextView *helpFld;
 	NSImageView *loopImageView;
+	NSVisualEffectView *controlBar;
+	NSButton *hudPlayPauseBtn;
 	
 	BOOL loopMode, randomMode, _showPath;
 	unsigned char keyIsRepeating;
@@ -144,29 +184,30 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 	[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(imgViewResized:) name:NSViewFrameDidChangeNotification object:imgView];
 	imgView.delegate = self;
 	
-	infoFld = [[NSTextField alloc] initWithFrame:NSMakeRect(0,0,360,20)];
+	infoFld = [[DYHUDLabel alloc] initWithFrame:NSMakeRect(12, 12, 360, 26)];
 	[imgView addSubview:infoFld];
 	infoFld.autoresizingMask = NSViewMaxXMargin|NSViewMaxYMargin;
-	infoFld.backgroundColor = NSColor.grayColor;
-	infoFld.bezeled = NO;
-	infoFld.editable = NO;
 	
-	catsFld = [[NSTextField alloc] initWithFrame:NSMakeRect(0,imgView.bounds.size.height-20,300,20)];
+	catsFld = [[DYHUDLabel alloc] initWithFrame:NSMakeRect(12, imgView.bounds.size.height-38, 300, 26)];
 	[imgView addSubview:catsFld];
 	catsFld.autoresizingMask = NSViewMaxXMargin|NSViewMinYMargin;
-	catsFld.backgroundColor = NSColor.grayColor;
-	catsFld.bezeled = NO;
-	catsFld.editable = NO; // **
 	catsFld.hidden = YES;
 	
 	NSSize s = imgView.bounds.size;
-	NSScrollView *sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(s.width-360,0,360,s.height-20)];
+	NSScrollView *sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(s.width-372, 12, 360, s.height-44)];
 	[imgView addSubview:sv];
 	sv.autoresizingMask = NSViewHeightSizable | NSViewMinXMargin;
+	sv.wantsLayer = YES;
+	sv.layer.cornerRadius = 10.0;
+	sv.layer.masksToBounds = YES;
+	sv.layer.backgroundColor = [NSColor colorWithWhite:0.08 alpha:0.75].CGColor;
+	sv.layer.borderWidth = 0.5;
+	sv.layer.borderColor = [NSColor colorWithWhite:1.0 alpha:0.18].CGColor;
 	
 	exifFld = [[NSTextView alloc] initWithFrame:NSMakeRect(0,0,sv.contentSize.width,20)];
 	sv.documentView = exifFld;
 	exifFld.autoresizingMask = NSViewHeightSizable | NSViewWidthSizable | NSViewMinXMargin;
+	exifFld.textContainerInset = NSMakeSize(10, 10);
 
 	sv.drawsBackground = NO;
 	sv.hasVerticalScroller = YES;
@@ -189,6 +230,129 @@ static BOOL UsingMagicMouse(NSEvent *e) {
 		default:
 			break;
 	}
+	[self setupFloatingControlBar];
+	self.acceptsMouseMovedEvents = YES;
+}
+
+- (void)setupFloatingControlBar {
+	NSVisualEffectView *bar = [[NSVisualEffectView alloc] initWithFrame:NSZeroRect];
+	bar.material = NSVisualEffectMaterialHUDWindow;
+	bar.blendingMode = NSVisualEffectBlendingModeWithinWindow;
+	bar.state = NSVisualEffectStateActive;
+	bar.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+	bar.wantsLayer = YES;
+	bar.layer.cornerRadius = 18.0;
+	bar.layer.masksToBounds = YES;
+	bar.layer.borderWidth = 0.5;
+	bar.layer.borderColor = [NSColor colorWithWhite:1.0 alpha:0.2].CGColor;
+	bar.translatesAutoresizingMaskIntoConstraints = NO;
+	bar.alphaValue = 0.0;
+	bar.hidden = YES;
+
+	NSButton * (^makeBtn)(NSString *, NSString *, SEL) = ^NSButton *(NSString *symbol, NSString *tip, SEL action) {
+		NSButton *b = [NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:symbol accessibilityDescription:tip]
+										 target:self
+										 action:action];
+		b.bordered = NO;
+		b.contentTintColor = NSColor.whiteColor;
+		b.toolTip = tip;
+		b.translatesAutoresizingMaskIntoConstraints = NO;
+		[b.widthAnchor constraintEqualToConstant:30].active = YES;
+		[b.heightAnchor constraintEqualToConstant:28].active = YES;
+		return b;
+	};
+
+	NSButton *prevBtn = makeBtn(@"chevron.left", NSLocalizedString(@"Previous", @""), @selector(hudPrevSlide:));
+	NSButton *playBtn = makeBtn(@"play.fill", NSLocalizedString(@"Play / Pause Auto-Advance", @""), @selector(hudTogglePlayPause:));
+	NSButton *nextBtn = makeBtn(@"chevron.right", NSLocalizedString(@"Next", @""), @selector(hudNextSlide:));
+	NSButton *rotLBtn = makeBtn(@"rotate.left", NSLocalizedString(@"Rotate Left", @""), @selector(hudRotateLeft:));
+	NSButton *rotRBtn = makeBtn(@"rotate.right", NSLocalizedString(@"Rotate Right", @""), @selector(hudRotateRight:));
+	NSButton *infoBtn = makeBtn(@"info.circle", NSLocalizedString(@"Toggle EXIF Info", @""), @selector(hudToggleInfo:));
+	NSButton *exitBtn = makeBtn(@"xmark", NSLocalizedString(@"Exit Slideshow", @""), @selector(endSlideshow:));
+	hudPlayPauseBtn = playBtn;
+
+	NSStackView *stack = [NSStackView stackViewWithViews:@[prevBtn, playBtn, nextBtn, rotLBtn, rotRBtn, infoBtn, exitBtn]];
+	stack.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+	stack.spacing = 6.0;
+	stack.translatesAutoresizingMaskIntoConstraints = NO;
+	[bar addSubview:stack];
+
+	[imgView addSubview:bar];
+	[NSLayoutConstraint activateConstraints:@[
+		[stack.leadingAnchor constraintEqualToAnchor:bar.leadingAnchor constant:12],
+		[stack.trailingAnchor constraintEqualToAnchor:bar.trailingAnchor constant:-12],
+		[stack.topAnchor constraintEqualToAnchor:bar.topAnchor constant:5],
+		[stack.bottomAnchor constraintEqualToAnchor:bar.bottomAnchor constant:-5],
+		[bar.centerXAnchor constraintEqualToAnchor:imgView.centerXAnchor],
+		[bar.bottomAnchor constraintEqualToAnchor:imgView.bottomAnchor constant:-28],
+	]];
+	controlBar = bar;
+}
+
+- (void)showControlBar {
+	if (!controlBar) return;
+	[NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(hideControlBar) object:nil];
+	hudPlayPauseBtn.image = [NSImage imageWithSystemSymbolName:(timerIntvl > 0 && !timerPaused ? @"pause.fill" : @"play.fill")
+									   accessibilityDescription:nil];
+	if (controlBar.hidden || controlBar.alphaValue < 1.0) {
+		controlBar.hidden = NO;
+		[NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
+			context.duration = 0.15;
+			controlBar.animator.alphaValue = 1.0;
+		}];
+	}
+	[self performSelector:@selector(hideControlBar) withObject:nil afterDelay:2.5];
+}
+
+- (void)hideControlBar {
+	if (!controlBar || controlBar.hidden) return;
+	[NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
+		context.duration = 0.25;
+		controlBar.animator.alphaValue = 0.0;
+	} completionHandler:^{
+		if (self->controlBar.alphaValue == 0.0) {
+			self->controlBar.hidden = YES;
+		}
+	}];
+}
+
+- (void)mouseMoved:(NSEvent *)event {
+	[super mouseMoved:event];
+	[self showControlBar];
+}
+
+- (void)hudPrevSlide:(id)sender { [self jump:-1]; [self showControlBar]; }
+- (void)hudNextSlide:(id)sender { [self jump:1]; [self showControlBar]; }
+- (void)hudToggleInfo:(id)sender { [self toggleExif]; [self showControlBar]; }
+- (void)hudTogglePlayPause:(id)sender {
+	if (timerIntvl == 0) {
+		[self setTimer:3.0];
+		timerPaused = NO;
+	} else {
+		timerPaused = !timerPaused;
+		if (timerPaused) [self killTimer];
+		else [self runTimer];
+	}
+	[self updateInfoFld];
+	[self showControlBar];
+}
+- (void)hudRotateLeft:(id)sender {
+	if (currentIndex < filenames.count) {
+		int r = [imgView addRotation:90];
+		rotations[filenames[currentIndex]] = @(r);
+		[self resizeWindowToFit];
+		[self updateInfoFld];
+	}
+	[self showControlBar];
+}
+- (void)hudRotateRight:(id)sender {
+	if (currentIndex < filenames.count) {
+		int r = [imgView addRotation:-90];
+		rotations[filenames[currentIndex]] = @(r);
+		[self resizeWindowToFit];
+		[self updateInfoFld];
+	}
+	[self showControlBar];
 }
 
 - (void)dealloc {
@@ -419,7 +583,7 @@ static NSSize BoundingSizeForScreen(NSScreen *screen) {
 	BOOL seenIntro = [u boolForKey:@"seenSlideshowIntro"];
 	if (!seenIntro) {
 		NSAlert *alert = [[NSAlert alloc] init];
-		alert.messageText = NSLocalizedString(@"Welcome to Phoenix Slides!",@"");
+		alert.messageText = NSLocalizedString(@"Welcome to FotoViewer!",@"");
 		alert.informativeText = NSLocalizedString(@"Hit the 'h' key to see a list of keyboard shortcuts you can use during the slideshow.",@"");
 		[alert addButtonWithTitle:NSLocalizedString(@"Got It!", @"welcome alert button 1")];
 		[alert addButtonWithTitle:NSLocalizedString(@"Show Me", @"welcome alert button 2")];
@@ -860,18 +1024,17 @@ scheduledTimerWithTimeInterval:timerIntvl
 		if (![helpFld readRTFDFromFile:
 			[NSBundle.mainBundle pathForResource:@"creeveyhelp" ofType:@"rtf"]])
 			NSLog(@"couldn't load cheat sheet!");
-		helpFld.backgroundColor = NSColor.lightGrayColor;
+		helpFld.backgroundColor = [NSColor colorWithWhite:0.12 alpha:0.88];
+		helpFld.textColor = NSColor.whiteColor;
 		helpFld.selectable = NO;
-//		NSLayoutManager *lm = [helpFld layoutManager];
-//		NSRange rnge = [lm glyphRangeForCharacterRange:NSMakeRange(0,[[helpFld textStorage] length])
-//								  actualCharacterRange:NULL];
-//		NSSize s = [lm boundingRectForGlyphRange:rnge
-//								 inTextContainer:[lm textContainerForGlyphAtIndex:0
-//																   effectiveRange:NULL]].size;
-//			//[[helpFld textStorage] size];
-//		NSLog(NSStringFromRange(rnge));
+		helpFld.textContainerInset = NSMakeSize(14, 12);
+		helpFld.wantsLayer = YES;
+		helpFld.layer.cornerRadius = 12.0;
+		helpFld.layer.masksToBounds = YES;
+		helpFld.layer.borderWidth = 0.5;
+		helpFld.layer.borderColor = [NSColor colorWithWhite:1.0 alpha:0.18].CGColor;
 		NSSize s = [helpFld.textStorage size];
-		NSRect r = NSMakeRect(0,0,s.width+10,s.height);
+		NSRect r = NSMakeRect(0,0,s.width+36,s.height+28);
 		// width must be bigger than text, or wrappage will occur
 		s = self.contentView.frame.size;
 		r.origin.x = s.width - r.size.width - 50;

@@ -40,9 +40,9 @@ static unsigned short CGImageSourceOrientationAtIndex(CGImageSourceRef src, size
 }
 
 static CGImageSourceRef CGImageSourceCreateFromPath(NSString *path) {
-	NSData *data = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:NULL];
-	if (data) return CGImageSourceCreateWithData((__bridge CFDataRef)data, NULL);
-	return NULL;
+	if (!path.length) return NULL;
+	NSURL *url = [NSURL fileURLWithPath:path isDirectory:NO];
+	return CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
 }
 
 

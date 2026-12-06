@@ -72,3 +72,5 @@ NSDirectoryEnumerator *CreeveyEnumerator(NSString *path, BOOL recurseSubfolders)
 - (IBAction)versionCheck:(id)sender;
 - (IBAction)sendFeedback:(id)sender;
 @end
+
+NSMutableAttributedString* Fileinfo2EXIFString(NSString *origPath, DYImageCache *cache, BOOL moreExif);

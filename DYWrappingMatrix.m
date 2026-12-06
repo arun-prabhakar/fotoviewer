@@ -113,6 +113,7 @@ static NSRect ScaledCenteredRect(NSSize sourceSize, NSRect boundsRect) {
 	BOOL _respondsToLoadImageForFile, _respondsToSelectionDidChange;
 	NSMutableArray *_movedUrls, *_originPaths;
 	id __weak _appDelegate;
+	BOOL _isLiveScrolling;
 }
 @synthesize delegate, loadingImage;
 
@@ -162,6 +163,7 @@ static NSRect ScaledCenteredRect(NSSize sourceSize, NSRect boundsRect) {
 		myCell = [[NSImageCell alloc] initImageCell:nil];
 		myTextCell = [[NSTextFieldCell alloc] init];
 		myTextCell.alignment = NSTextAlignmentCenter;
+		myTextCell.lineBreakMode = NSLineBreakByTruncatingMiddle;
 		images = [[NSMutableArray alloc] initWithCapacity:100];
 		filenames = [[NSMutableArray alloc] initWithCapacity:100];
 		selectedIndexes = [[NSMutableIndexSet alloc] init];
@@ -183,6 +185,14 @@ static NSRect ScaledCenteredRect(NSSize sourceSize, NSRect boundsRect) {
 	[NSNotificationCenter.defaultCenter addObserver:self
 											 selector:@selector(resize:)
 												 name:NSViewFrameDidChangeNotification
+											   object:self.enclosingScrollView];
+	[NSNotificationCenter.defaultCenter addObserver:self
+											 selector:@selector(liveScrollWillStart:)
+												 name:NSScrollViewWillStartLiveScrollNotification
+											   object:self.enclosingScrollView];
+	[NSNotificationCenter.defaultCenter addObserver:self
+											 selector:@selector(liveScrollDidEnd:)
+												 name:NSScrollViewDidEndLiveScrollNotification
 											   object:self.enclosingScrollView];
 	NSUserDefaults *udf = NSUserDefaults.standardUserDefaults;
 	float padding = [udf floatForKey:@"thumbPadding"];
@@ -573,6 +583,15 @@ static NSRect ScaledCenteredRect(NSSize sourceSize, NSRect boundsRect) {
 	}
 }
 
+- (void)liveScrollWillStart:(NSNotification *)note {
+	_isLiveScrolling = YES;
+}
+
+- (void)liveScrollDidEnd:(NSNotification *)note {
+	_isLiveScrolling = NO;
+	self.needsDisplay = YES;
+}
+
 - (NSSize)intrinsicContentSize
 {
 	return _contentSize;
@@ -581,7 +600,7 @@ static NSRect ScaledCenteredRect(NSSize sourceSize, NSRect boundsRect) {
 - (void)drawRect:(NSRect)rect {
 	NSGraphicsContext *cg = NSGraphicsContext.currentContext;
 	NSImageInterpolation oldInterp = cg.imageInterpolation;
-	cg.imageInterpolation = NSImageInterpolationNone;
+	cg.imageInterpolation = (_isLiveScrolling || self.inLiveResize) ? NSImageInterpolationLow : NSImageInterpolationHigh;
 	
 	[bgColor set];
 	[NSBezierPath fillRect:rect];
@@ -590,19 +609,33 @@ static NSRect ScaledCenteredRect(NSSize sourceSize, NSRect boundsRect) {
 	NSRect textCellRect = NSMakeRect(0, 0, area_w, textHeight + _vPadding/2);
 	NSRect cellRect;
 	NSWindow *myWindow = self.window;
+	BOOL isActiveSelection = (myWindow.firstResponder == self && myWindow.keyWindow);
+	NSColor *defaultTextColor = bgColor.bestTextColor;
 	myTextCell.font = [NSFont systemFontOfSize:cellWidth >= 160 ? 12 : 4+cellWidth/20]; // ranges from 6 to 12: 6 + 6*(cellWidth-40)/(160-40)
-	myTextCell.textColor = bgColor.bestTextColor;
-	for (i=0; i<numCells; ++i) {
+	NSUInteger firstRow = area_h > 0 ? (NSUInteger)MAX(0, floor(NSMinY(rect) / area_h)) : 0;
+	NSUInteger lastRow = area_h > 0 ? (NSUInteger)MAX(0, floor(NSMaxY(rect) / area_h)) : 0;
+	NSUInteger startIdx = MIN(numCells, firstRow * (NSUInteger)numCols);
+	NSUInteger endIdx = MIN(numCells, (lastRow + 1) * (NSUInteger)numCols);
+	for (i = startIdx; i < endIdx; ++i) {
 		row = i/numCols;
 		col = i%numCols;
 		areaRect.origin = NSMakePoint(area_w*col, area_h*row);
 		if (![self needsToDrawRect:areaRect]) continue;
-		// color the selection
-		if ([selectedIndexes containsIndex:i]) {
-			[(myWindow.firstResponder == self && myWindow.keyWindow
-			  ? NSColor.selectedTextBackgroundColor
-			  : NSColor.lightGrayColor) set];
-			[NSBezierPath fillRect:areaRect];
+		BOOL isSelected = [selectedIndexes containsIndex:i];
+		// color the selection with a modern rounded card highlight
+		if (isSelected) {
+			NSRect cardRect = NSInsetRect(areaRect, 3, 2);
+			NSColor *selColor = isActiveSelection
+				? [NSColor.controlAccentColor colorWithAlphaComponent:0.18]
+				: [NSColor.unemphasizedSelectedContentBackgroundColor colorWithAlphaComponent:0.5];
+			[selColor setFill];
+			NSBezierPath *cardPath = [NSBezierPath bezierPathWithRoundedRect:cardRect xRadius:8 yRadius:8];
+			[cardPath fill];
+			if (isActiveSelection) {
+				[[NSColor.controlAccentColor colorWithAlphaComponent:0.65] setStroke];
+				cardPath.lineWidth = 1.5;
+				[cardPath stroke];
+			}
 		}
 		// retrieve the image, or ask the delegate to load it and send it back if it hasn't been set yet
 		NSImage *img = images[i];
@@ -633,8 +666,9 @@ static NSRect ScaledCenteredRect(NSSize sourceSize, NSRect boundsRect) {
 		}
 		// PDFs and SVGs assume a white page behind their transparency, so always back them
 		// with white rather than the user-chosen transparent-image background color
+		NSRect alignedCellRect = [self backingAlignedRect:cellRect options:NSAlignAllEdgesInward];
 		[(IsNotCGImage(filename.pathExtension.lowercaseString) ? NSColor.whiteColor : _imageBackgroundColor) set];
-		[NSBezierPath fillRect:[self backingAlignedRect:cellRect options:NSAlignAllEdgesInward]];
+		[NSBezierPath fillRect:alignedCellRect];
 		if (autoRotate) {
 			unsigned short orientation = [self exifOrientationForIndex:i];
 			int r = 0; BOOL imgFlipped = NO;
@@ -668,15 +702,80 @@ static NSRect ScaledCenteredRect(NSSize sourceSize, NSRect boundsRect) {
 		} else {
 			[myCell drawInteriorWithFrame:cellRect inView:self];
 		}
+
+		// Subtle corner format badge for RAW / GIF / WebP / HEIC / PDF when thumbnails are large enough
+		if (cellWidth >= 76 && alignedCellRect.size.width >= 48 && alignedCellRect.size.height >= 32) {
+			NSString *ext = filename.pathExtension.lowercaseString;
+			NSString *badge = nil;
+			if (IsRaw(ext)) badge = @"RAW";
+			else if ([ext isEqualToString:@"gif"]) badge = @"GIF";
+			else if ([ext isEqualToString:@"webp"]) badge = @"WEBP";
+			else if (IsHeif(ext)) badge = @"HEIC";
+			else if ([ext isEqualToString:@"pdf"]) badge = @"PDF";
+			else if ([ext isEqualToString:@"svg"]) badge = @"SVG";
+			if (badge) {
+				static NSDictionary *badgeAttrs;
+				if (!badgeAttrs) {
+					badgeAttrs = @{
+						NSFontAttributeName: [NSFont systemFontOfSize:9 weight:NSFontWeightSemibold],
+						NSForegroundColorAttributeName: NSColor.whiteColor,
+					};
+				}
+				NSSize bSize = [badge sizeWithAttributes:badgeAttrs];
+				NSRect bRect = NSMakeRect(alignedCellRect.origin.x + 4, alignedCellRect.origin.y + 4, bSize.width + 8, bSize.height + 2);
+				[[NSColor colorWithWhite:0.08 alpha:0.72] setFill];
+				[[NSBezierPath bezierPathWithRoundedRect:bRect xRadius:4 yRadius:4] fill];
+				[badge drawAtPoint:NSMakePoint(bRect.origin.x + 4, bRect.origin.y + 1) withAttributes:badgeAttrs];
+			}
+			if ([delegate respondsToSelector:@selector(groupBadgeForFile:)]) {
+				NSString *grp = [delegate groupBadgeForFile:filename];
+				if (grp.length) {
+					static NSDictionary *grpAttrs;
+					if (!grpAttrs) {
+						grpAttrs = @{
+							NSFontAttributeName: [NSFont systemFontOfSize:9 weight:NSFontWeightBold],
+							NSForegroundColorAttributeName: NSColor.whiteColor,
+						};
+					}
+					NSSize gSize = [grp sizeWithAttributes:grpAttrs];
+					NSRect gRect = NSMakeRect(NSMaxX(alignedCellRect) - gSize.width - 12, alignedCellRect.origin.y + 4, gSize.width + 8, gSize.height + 2);
+					[NSColor.controlAccentColor setFill];
+					[[NSBezierPath bezierPathWithRoundedRect:gRect xRadius:4 yRadius:4] fill];
+					[grp drawAtPoint:NSMakePoint(gRect.origin.x + 4, gRect.origin.y + 1) withAttributes:grpAttrs];
+				}
+			}
+		}
 		
 		if (textHeight) {
-			myTextCell.stringValue = filename.lastPathComponent;
-			[myTextCell drawInteriorWithFrame:textCellRect inView:self];
+			NSString *label = filename.lastPathComponent;
+			myTextCell.stringValue = label;
+			if (isSelected && isActiveSelection) {
+				NSSize textSize = [myTextCell cellSizeForBounds:textCellRect];
+				CGFloat pillW = MIN(textCellRect.size.width - 8, textSize.width + 10);
+				NSRect pillRect = NSMakeRect(NSMidX(textCellRect) - pillW/2.0, textCellRect.origin.y, pillW, textSize.height + 1);
+				[NSColor.controlAccentColor setFill];
+				[[NSBezierPath bezierPathWithRoundedRect:pillRect xRadius:4 yRadius:4] fill];
+				myTextCell.textColor = NSColor.whiteColor;
+			} else {
+				myTextCell.textColor = defaultTextColor;
+			}
+			[myTextCell drawInteriorWithFrame:NSInsetRect(textCellRect, 4, 0) inView:self];
+		} else {
+			// subtle hairline frame on thumbnail when no filename pill is shown
+			[[NSColor.separatorColor colorWithAlphaComponent:0.35] setStroke];
+			NSBezierPath *framePath = [NSBezierPath bezierPathWithRect:alignedCellRect];
+			framePath.lineWidth = 0.5;
+			[framePath stroke];
 		}
 	}
 	if (dragEntered) {
-		[[NSColor.lightGrayColor colorWithAlphaComponent:0.5] set];
-		[NSBezierPath fillRect:rect];
+		NSRect dropRect = NSInsetRect(self.visibleRect, 4, 4);
+		NSBezierPath *dropPath = [NSBezierPath bezierPathWithRoundedRect:dropRect xRadius:10 yRadius:10];
+		[[NSColor.controlAccentColor colorWithAlphaComponent:0.08] setFill];
+		[dropPath fill];
+		[[NSColor.controlAccentColor colorWithAlphaComponent:0.75] setStroke];
+		dropPath.lineWidth = 2.5;
+		[dropPath stroke];
 	}
 	cg.imageInterpolation = oldInterp;
 }
@@ -1048,6 +1147,24 @@ static NSMenu *menuWithUnavailableSubmenu(void) {
     if (![appDelegate respondsToSelector:@selector(thumbnailContextMenu)]) return nil;
     if ([appDelegate thumbnailContextMenu] == nil) {
         if (![NSBundle.mainBundle loadNibNamed:@"ThumbnailContextMenu" owner:appDelegate topLevelObjects:NULL]) return nil;
+        NSMenu *loaded = [appDelegate thumbnailContextMenu];
+        if (loaded.numberOfItems >= 2) {
+            [loaded itemAtIndex:0].image = [NSImage imageWithSystemSymbolName:@"arrow.up.forward.app" accessibilityDescription:nil];
+            [loaded itemAtIndex:1].image = [NSImage imageWithSystemSymbolName:@"folder" accessibilityDescription:nil];
+
+            NSMenuItem *slidesItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Begin Slideshow", @"") action:@selector(openSelectedFiles:) keyEquivalent:@""];
+            slidesItem.image = [NSImage imageWithSystemSymbolName:@"play.fill" accessibilityDescription:nil];
+            [loaded addItem:slidesItem];
+
+            NSMenuItem *qlItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Quick Look", @"") action:@selector(toggleQuickLookPanel:) keyEquivalent:@""];
+            qlItem.image = [NSImage imageWithSystemSymbolName:@"eye" accessibilityDescription:nil];
+            [loaded addItem:qlItem];
+
+            NSMenuItem *trashItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Move To Trash", @"") action:@selector(moveToTrash:) keyEquivalent:@""];
+            trashItem.image = [NSImage imageWithSystemSymbolName:@"trash" accessibilityDescription:nil];
+            [loaded addItem:[NSMenuItem separatorItem]];
+            [loaded addItem:trashItem];
+        }
     }
 	NSPoint mouseLoc = [self convertPoint:event.locationInWindow fromView:nil];
 	NSUInteger cellNum = [self point2cellnum:mouseLoc];

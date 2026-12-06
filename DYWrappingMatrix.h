@@ -88,6 +88,7 @@
 - (void)wrappingMatrixSelectionDidChange:(NSIndexSet *)s;
 - (NSImage *)wrappingMatrixWantsImageForFile:(NSString *)filename atIndex:(NSUInteger)i;
 - (unsigned short)exifOrientationForFile:(NSString *)s;
+- (NSString *)groupBadgeForFile:(NSString *)s;
 @property (readonly) NSMenu *thumbnailContextMenu;
 @end
 

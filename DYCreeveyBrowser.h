@@ -22,4 +22,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nullable, weak) id<DYCreeveyBrowserDelegate> delegate;
 @end
 
+@interface DYSidebarController : NSObject <NSOutlineViewDataSource, NSOutlineViewDelegate>
+@property (nonatomic, readonly) NSScrollView *scrollView;
+@property (nonatomic, readonly) NSOutlineView *outlineView;
+@property (nonatomic, copy, nullable) void (^onSelectPath)(NSString *path);
+- (void)selectPath:(NSString *)path;
+@end
+
 NS_ASSUME_NONNULL_END
